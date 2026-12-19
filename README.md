@@ -166,7 +166,6 @@ notes, resolution and measured times, access rules per role, login redirects, an
 The app is called `polls` because the project started from the Django tutorial.
 
 ```
-djangotutorial/
 ├── manage.py
 ├── requirements.txt
 ├── .env.example
