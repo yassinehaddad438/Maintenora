@@ -1,0 +1,27 @@
+{% extends "polls/base.html" %}
+{% block title %}Équipements - Maintenora{% endblock %}
+{% block content %}
+<h1>Équipements</h1>
+<div class="grid">
+  <section class="panel" style="grid-column:span 8">
+    <h2>Inventaire</h2>
+    <form method="get" class="filter-grid">
+      <label class="search-field">Recherche<input type="search" name="q" value="{{ search }}" placeholder="Nom, numéro de série..."></label>
+      <label>Catégorie<select name="category"><option value="">Toutes</option>{% for category in categories %}<option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+      <label>Emplacement<select name="location"><option value="">Tous</option>{% for location in locations %}<option value="{{ location }}" {% if selected_location == location %}selected{% endif %}>{{ location }}</option>{% endfor %}</select></label>
+      <label>Statut<select name="status"><option value="">Tous</option>{% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <div class="filter-actions"><button type="submit">Filtrer</button><a href="{% url 'equipment_list' %}">Réinitialiser</a></div>
+    </form>
+    {% if equipment %}<table><thead><tr><th>Équipement</th><th>Catégorie</th><th>Emplacement</th><th>Statut</th><th>Santé</th><th>Actions</th></tr></thead><tbody>
+      {% for item in equipment %}<tr><td><a class="text-link" href="{% url 'equipment_detail' item.id %}">{{ item.name }}</a></td><td>{{ item.category }}</td><td>{{ item.location }}</td><td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td><td><div class="health-list-cell"><span class="badge health-{{ item.health_band }}">{{ item.health_score }}/100</span><div class="health-mini-meter" role="progressbar" aria-label="Score santé de {{ item.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.health_score }}" aria-valuetext="{{ item.health_score }} sur 100"><span class="health-{{ item.health_band }}" style="width:{{ item.health_score }}%"></span></div></div></td><td><form method="post" action="{% url 'equipment_delete' item.id %}" onsubmit="return confirm('Supprimer cet équipement ainsi que ses tickets et entretiens associés ?');">{% csrf_token %}<button class="button-danger" type="submit">Supprimer</button></form></td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Aucun équipement enregistré.</div>{% endif %}
+  </section>
+  <section class="panel" style="grid-column:span 4">
+    <h2>Nouvel équipement</h2>
+    <form method="post">{% csrf_token %}
+      {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{% if field.errors %}<small>{{ field.errors }}</small>{% endif %}</div>{% endfor %}
+      <button type="submit">Ajouter</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

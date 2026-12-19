@@ -1,0 +1,22 @@
+{% extends "polls/base.html" %}
+{% block title %}Entretiens - Maintenora{% endblock %}
+{% block content %}
+<h1>Calendrier préventif</h1>
+<div class="grid">
+  <section class="panel" style="grid-column:span 8">
+    <h2>Entretiens</h2>
+    {% if maintenances %}<table><thead><tr><th>Échéance</th><th>Intervention</th><th>Équipement</th><th>Statut</th><th>Action</th></tr></thead><tbody>
+      {% for maintenance in maintenances %}<tr><td>{{ maintenance.due_date|date:"d/m/Y" }}</td><td>{{ maintenance.title }}</td><td><a class="text-link" href="{% url 'equipment_detail' maintenance.equipment.id %}">{{ maintenance.equipment.name }}</a></td><td><span class="badge {{ maintenance.status }}">{{ maintenance.get_status_display }}</span></td><td>
+        <form method="post" action="{% url 'maintenance_status' maintenance.id %}" class="inline">{% csrf_token %}<select name="status"><option value="planned" {% if maintenance.status == 'planned' %}selected{% endif %}>Planifié</option><option value="done" {% if maintenance.status == 'done' %}selected{% endif %}>Effectué</option><option value="missed" {% if maintenance.status == 'missed' %}selected{% endif %}>En retard</option></select><button type="submit">OK</button></form>
+      </td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Aucun entretien à afficher dans ce tableau.</div>{% endif %}
+  </section>
+  <section class="panel" style="grid-column:span 4">
+    <h2>Planifier un entretien</h2>
+    <form method="post">{% csrf_token %}
+      {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}</div>{% endfor %}
+      <button type="submit">Planifier</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

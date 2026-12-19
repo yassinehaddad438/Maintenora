@@ -1,0 +1,9 @@
+{% extends "polls/base.html" %}
+{% block title %}Accès refusé — Maintenora{% endblock %}
+{% block content %}
+<h1>Accès refusé</h1>
+<div class="panel narrow">
+  <p>Votre compte n'a pas accès à cette page.</p>
+  <a class="button" href="{% url 'post_login' %}">Retour à mon espace</a>
+</div>
+{% endblock %}

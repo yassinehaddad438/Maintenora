@@ -1,0 +1,21 @@
+{% extends "polls/base.html" %}
+{% block title %}Mes signalements — Maintenora{% endblock %}
+{% block content %}
+<h1>Mes signalements</h1>
+<p><a class="button" href="{% url 'report_panne' %}">Signaler une panne</a></p>
+{% for ticket in tickets %}
+  <a class="ticket-card" href="{% url 'ticket_detail' ticket.id %}">
+    <div class="ticket-top">
+      <strong>{{ ticket.equipment.name }}</strong>
+      <span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+    </div>
+    <p>{{ ticket.title }}</p>
+    <small>
+      Signalée le {{ ticket.reported_at|date:"d/m/Y H:i" }}
+      {% if ticket.technician %}— {{ ticket.technician.get_full_name|default:ticket.technician.username }}{% endif %}
+    </small>
+  </a>
+{% empty %}
+  <div class="empty">Vous n'avez signalé aucune panne.</div>
+{% endfor %}
+{% endblock %}

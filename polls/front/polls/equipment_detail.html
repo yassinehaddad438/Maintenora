@@ -1,0 +1,47 @@
+{% extends "polls/base.html" %}
+{% block title %}{{ equipment.name }} - Maintenora{% endblock %}
+{% block content %}
+<h1>Suivi de santé</h1>
+<div class="grid">
+  <section class="panel health-panel">
+    <div class="health-topline">
+      <div><p class="health-kicker">MAINTENANCE · SUIVI DE SANTÉ</p><p class="health-equipment">{{ equipment.name }}</p></div>
+      <span class="health-state health-{{ equipment.health_band }}">{% if equipment.health_band == "good" %}Sain{% elif equipment.health_band == "watch" %}À surveiller{% else %}Critique{% endif %}</span>
+    </div>
+    <div class="health-scoreline">
+      <strong class="health-score health-{{ equipment.health_band }}">{{ equipment.health_score }}<small>/100</small></strong>
+    </div>
+    <div class="health-meter" role="progressbar" aria-label="Score de santé de {{ equipment.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ equipment.health_score }}" aria-valuetext="{{ equipment.health_score }} sur 100">
+      <span class="health-meter-fill health-{{ equipment.health_band }}" style="width:{{ equipment.health_score }}%"></span>
+    </div>
+    <div class="health-factors">
+      <h3>Facteurs du score</h3>
+      <div class="health-factor"><span>Pannes non résolues</span><strong>{{ equipment.unresolved_tickets|length }}</strong></div>
+      <div class="health-factor"><span>Priorité la plus élevée</span><strong>{{ equipment.highest_active_priority_display }}</strong></div>
+      <div class="health-factor"><span>Entretiens en retard</span><strong>{% if equipment.overdue_maintenance_count %}{{ equipment.overdue_maintenance_count }}{% else %}À jour{% endif %}</strong></div>
+    </div>
+  </section>
+  <section class="panel half">
+    <h2>Fiche équipement</h2>
+    <table><tbody>
+      <tr><th>Catégorie</th><td>{{ equipment.category }}</td></tr>
+      <tr><th>N° de série</th><td>{{ equipment.serial_number|default:"-" }}</td></tr>
+      <tr><th>Emplacement</th><td>{{ equipment.location }}</td></tr>
+      <tr><th>Acquisition</th><td>{{ equipment.purchase_date|date:"d/m/Y"|default:"-" }}</td></tr>
+      <tr><th>Statut</th><td><span class="badge {{ equipment.status }}">{{ equipment.get_status_display }}</span></td></tr>
+    </tbody></table>
+  </section>
+  <section class="panel half">
+    <h2>Historique des pannes</h2>
+    {% if equipment.tickets.all %}<table><thead><tr><th>Panne</th><th>Signalée</th><th>Résolue</th><th>Statut</th></tr></thead><tbody>
+      {% for ticket in equipment.tickets.all %}<tr><td>{{ ticket.title }}{% if ticket.description %}<br><small>{{ ticket.description }}</small>{% endif %}</td><td>{{ ticket.reported_at|date:"d/m/Y" }}</td><td>{{ ticket.resolved_at|date:"d/m/Y"|default:"-" }}</td><td><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span></td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Aucune panne enregistrée.</div>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Calendrier préventif</h2>
+    {% if equipment.maintenances.all %}<table><thead><tr><th>Intervention</th><th>Échéance</th><th>Fréquence</th><th>Statut</th></tr></thead><tbody>
+      {% for maintenance in equipment.maintenances.all %}<tr><td>{{ maintenance.title }}</td><td>{{ maintenance.due_date|date:"d/m/Y" }}</td><td>{{ maintenance.interval_days }} jours</td><td><span class="badge {{ maintenance.status }}">{{ maintenance.get_status_display }}</span></td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Aucun entretien planifié.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

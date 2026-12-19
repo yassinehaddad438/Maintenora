@@ -1,0 +1,80 @@
+{% extends "polls/base.html" %}
+{% block title %}{{ ticket.equipment.name }} — Maintenora{% endblock %}
+{% block content %}
+<h1>{{ ticket.equipment.name }}</h1>
+
+<div class="panel narrow" style="margin-bottom:16px">
+  <dl class="meta">
+    <dt>Emplacement</dt><dd>{{ ticket.equipment.location }}</dd>
+    <dt>Statut</dt><dd><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span></dd>
+    <dt>Priorité</dt><dd><span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span></dd>
+    <dt>Signalée par</dt>
+    <dd>{% if ticket.reported_by %}{{ ticket.reported_by.get_full_name|default:ticket.reported_by.username }}{% else %}—{% endif %}</dd>
+    <dt>Signalée le</dt><dd>{{ ticket.reported_at|date:"d/m/Y H:i" }}</dd>
+    <dt>Technicien</dt>
+    <dd>{% if ticket.technician %}{{ ticket.technician.get_full_name|default:ticket.technician.username }}{% else %}—{% endif %}</dd>
+    <dt>Prise en charge après</dt><dd>{{ ticket.response_time_display }}</dd>
+    <dt>Temps de résolution</dt><dd>{{ ticket.resolution_time_display }}</dd>
+  </dl>
+  <p>{{ ticket.description|linebreaksbr }}</p>
+  {% if ticket.resolution_notes %}
+    <h2>Réparation effectuée</h2>
+    <p>{{ ticket.resolution_notes|linebreaksbr }}</p>
+  {% endif %}
+</div>
+
+{% if can_claim %}
+<div class="panel narrow" style="margin-bottom:16px">
+  <h2>Cette intervention vous est proposée</h2>
+  <form method="post" action="{% url 'ticket_accept' ticket.id %}" style="margin-bottom:20px">
+    {% csrf_token %}
+    <button type="submit" class="btn-lg">Accepter l'intervention</button>
+  </form>
+  <form method="post" action="{% url 'ticket_reject' ticket.id %}">
+    {% csrf_token %}
+    <div class="field">
+      <label for="reject-note">Raison du refus</label>
+      <textarea id="reject-note" name="note" required></textarea>
+    </div>
+    <button type="submit" class="secondary btn-lg">Refuser</button>
+  </form>
+</div>
+{% endif %}
+
+{% if is_mine %}
+<div class="panel narrow" style="margin-bottom:16px">
+  <h2>Suivi de la réparation</h2>
+  <form method="post" action="{% url 'ticket_note' ticket.id %}" style="margin-bottom:24px">
+    {% csrf_token %}
+    <div class="field">
+      <label for="progress-note">Note d'avancement</label>
+      <textarea id="progress-note" name="note" placeholder="Ex. pièce commandée, diagnostic en cours" required></textarea>
+    </div>
+    <button type="submit" class="secondary btn-lg">Ajouter la note</button>
+  </form>
+  <form method="post" action="{% url 'ticket_resolve' ticket.id %}">
+    {% csrf_token %}
+    <div class="field">
+      <label for="resolve-note">Réparation effectuée</label>
+      <textarea id="resolve-note" name="note" required></textarea>
+    </div>
+    <button type="submit" class="btn-lg">Marquer comme résolue</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="panel narrow">
+  <h2>Historique</h2>
+  <ul class="timeline">
+    {% for update in ticket.updates.all %}
+      <li>
+        <strong>{{ update.get_action_display }}</strong>{% if update.author %}, {{ update.author.get_full_name|default:update.author.username }}{% endif %}
+        <small>{{ update.created_at|date:"d/m/Y H:i" }}</small>
+        {% if update.note %}<div>{{ update.note|linebreaksbr }}</div>{% endif %}
+      </li>
+    {% empty %}
+      <li class="empty">Aucun historique.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

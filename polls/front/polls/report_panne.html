@@ -1,0 +1,28 @@
+{% extends "polls/base.html" %}
+{% block title %}Signaler une panne — Maintenora{% endblock %}
+{% block content %}
+<h1>Signaler une panne</h1>
+<form method="post" class="panel narrow">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field">
+    <label for="{{ form.equipment.id_for_label }}">Équipement</label>
+    {{ form.equipment }}
+    {{ form.equipment.errors }}
+  </div>
+  <div class="field">
+    <label>Priorité</label>
+    <div class="radio-cards">
+      {% for radio in form.priority %}
+        <label class="radio-card">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="field">
+    <label for="{{ form.description.id_for_label }}">Description du problème</label>
+    {{ form.description }}
+    {{ form.description.errors }}
+  </div>
+  <button type="submit" class="btn-lg">Envoyer le signalement</button>
+</form>
+{% endblock %}

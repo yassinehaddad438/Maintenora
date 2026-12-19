@@ -1,0 +1,50 @@
+{% extends "polls/base.html" %}
+{% block title %}Interventions — Maintenora{% endblock %}
+{% block content %}
+<h1>Interventions</h1>
+
+<h2 class="section-title">À prendre ({{ to_take|length }})</h2>
+{% for ticket in to_take %}
+  <div class="ticket-card">
+    <div class="ticket-top">
+      <strong>{{ ticket.equipment.name }}</strong>
+      <span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+    </div>
+    <p>{{ ticket.title }}</p>
+    <small>{{ ticket.equipment.location }} — signalée le {{ ticket.reported_at|date:"d/m H:i" }}</small>
+    <div class="card-actions">
+      <form method="post" action="{% url 'ticket_accept' ticket.id %}">{% csrf_token %}<button type="submit">Accepter</button></form>
+      <a class="button secondary" href="{% url 'ticket_detail' ticket.id %}">Détails ou refus</a>
+    </div>
+  </div>
+{% empty %}
+  <div class="empty">Aucune panne en attente.</div>
+{% endfor %}
+
+<h2 class="section-title">Mes interventions en cours ({{ mine|length }})</h2>
+{% for ticket in mine %}
+  <a class="ticket-card" href="{% url 'ticket_detail' ticket.id %}">
+    <div class="ticket-top">
+      <strong>{{ ticket.equipment.name }}</strong>
+      <span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+    </div>
+    <p>{{ ticket.title }}</p>
+    <small>{{ ticket.equipment.location }} — acceptée il y a {{ ticket.accepted_at|timesince }}</small>
+  </a>
+{% empty %}
+  <div class="empty">Aucune intervention en cours.</div>
+{% endfor %}
+
+<h2 class="section-title">Terminées récemment</h2>
+{% for ticket in done %}
+  <a class="ticket-card" href="{% url 'ticket_detail' ticket.id %}">
+    <div class="ticket-top">
+      <strong>{{ ticket.equipment.name }}</strong>
+      <span class="badge done">{{ ticket.resolution_time_display }}</span>
+    </div>
+    <p>{{ ticket.title }}</p>
+  </a>
+{% empty %}
+  <div class="empty">Rien de terminé pour l'instant.</div>
+{% endfor %}
+{% endblock %}

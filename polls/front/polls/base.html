@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Maintenora{% endblock %}</title>
+  <style>
+    :root { --ink:#17221b; --green:#1d5a3a; --green-soft:#e7efe9; --orange:#b74e20; --paper:#f5f7f3; --line:#d9dfd7; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Aptos", "Segoe UI", sans-serif; color:var(--ink); background:var(--paper); }
+    header { height:68px; display:flex; align-items:center; border-bottom:1px solid var(--line); background:white; padding:0 32px; gap:28px; }
+    .brand { font-family:"Iowan Old Style", Georgia, serif; font-size:24px; font-weight:700; color:var(--green); margin-right:auto; }
+    nav { display:flex; align-items:center; gap:6px; }
+    nav a { color:var(--ink); text-decoration:none; padding:10px 12px; border-radius:6px; font-size:14px; font-weight:700; white-space:nowrap; }
+    nav a:hover { background:var(--green-soft); }
+    nav form { margin:0; }
+    main { max-width:1180px; margin:0 auto; padding:32px 24px 64px; }
+    h1 { margin:0 0 24px; font-family:"Iowan Old Style", Georgia, serif; font-size:38px; letter-spacing:0; }
+    h2 { margin:0 0 16px; font-size:16px; }
+    .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+    .panel { grid-column:span 12; background:white; border:1px solid var(--line); border-radius:8px; padding:20px; }
+    .panel.half { grid-column:span 6; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+    .stat { background:var(--green); color:white; border-radius:8px; padding:18px; }
+    .stat:nth-child(2) { background:var(--orange); }
+    .stat:nth-child(3) { background:#365b70; }
+    .stat strong { display:block; font-size:28px; }
+    .stat span { font-size:13px; opacity:.88; }
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; color:#667168; font-size:12px; text-transform:uppercase; border-bottom:1px solid var(--line); padding:10px 8px; }
+    td { border-bottom:1px solid #edf0eb; padding:12px 8px; font-size:14px; }
+    tr:last-child td { border-bottom:0; }
+    a.text-link { color:var(--green); font-weight:700; text-decoration:none; }
+    .badge { display:inline-block; border-radius:999px; padding:5px 8px; font-size:12px; font-weight:800; background:var(--green-soft); color:var(--green); }
+    .badge.down,.badge.open,.badge.high,.badge.missed { background:#f8e7df; color:#9c3f1c; }
+    .badge.in_progress,.badge.planned,.badge.normal { background:#e8eff4; color:#365b70; }
+    .badge.health-good { background:#dff0e5; color:#1d5a3a; }
+    .badge.health-watch { background:#fff0d6; color:#805400; }
+    .badge.health-critical { background:#f8e7df; color:#9c3f1c; }
+    .health-panel { background:#121915; border-color:#303a33; color:#f2f5f2; }
+    .health-panel h2,.health-panel h3 { color:#f2f5f2; }
+    .health-topline,.health-scoreline,.health-factor { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .health-topline { margin-bottom:16px; }
+    .health-kicker { color:#aab5ac; font-size:13px; font-weight:700; margin:0; }
+    .health-equipment { font-family:"Iowan Old Style", Georgia, serif; font-size:23px; margin:4px 0 0; }
+    .health-state { border-radius:999px; padding:7px 12px; font-weight:800; white-space:nowrap; }
+    .health-state.health-good { background:#12351f; color:#36d477; }
+    .health-state.health-watch { background:#42320f; color:#ffd166; }
+    .health-state.health-critical { background:#451e1e; color:#ff8585; }
+    .health-scoreline { margin-bottom:14px; }
+    .health-score { color:#36d477; font-size:44px; font-weight:800; line-height:1; }
+    .health-score.health-watch { color:#ffd166; }
+    .health-score.health-critical { color:#ff8585; }
+    .health-score small { color:#aab5ac; font-size:24px; font-weight:600; }
+    .health-meter { height:12px; overflow:hidden; border-radius:999px; background:#303733; }
+    .health-meter-fill { display:block; height:100%; border-radius:inherit; background:#21b85b; transition:width .35s ease; }
+    .health-meter-fill.health-watch { background:#e9ad35; }
+    .health-meter-fill.health-critical { background:#dd5555; }
+    .health-factors { margin-top:24px; }
+    .health-factors h3 { margin:0 0 8px; font-size:18px; }
+    .health-factor { border-bottom:1px solid #303a33; padding:12px 0; }
+    .health-factor:last-child { border-bottom:0; padding-bottom:0; }
+    .health-factor span { color:#bec8bf; }
+    .health-factor strong { text-align:right; }
+    .health-list-cell { display:grid; gap:7px; min-width:90px; }
+    .health-mini-meter { height:5px; background:#e5e9e4; border-radius:999px; overflow:hidden; }
+    .health-mini-meter span { display:block; height:100%; border-radius:inherit; background:#21a957; }
+    .health-mini-meter span.health-watch { background:#d3931c; }
+    .health-mini-meter span.health-critical { background:#c34242; }
+    form.inline { display:flex; gap:8px; align-items:center; }
+    form.inline select { width:auto; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    form.filter-grid { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-bottom:16px; }
+    .filter-grid label { flex:1 1 140px; }
+    .filter-grid .search-field { flex:2 1 220px; }
+    .filter-actions { display:flex; align-items:center; gap:10px; }
+    .filter-actions a { color:var(--green); font-weight:700; }
+    label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+    input, select, textarea { width:100%; border:1px solid #bdc7bd; border-radius:6px; background:white; padding:10px; color:var(--ink); font:inherit; }
+    textarea { min-height:90px; resize:vertical; }
+    .field { margin-bottom:14px; }
+    button, .button { border:0; border-radius:6px; background:var(--green); color:white; padding:10px 14px; font-weight:800; text-decoration:none; cursor:pointer; }
+    button.secondary { background:#edf1ec; color:var(--ink); }
+    .messages { margin-bottom:16px; }
+    .message { background:#dff0e5; border-left:4px solid var(--green); padding:12px 14px; border-radius:4px; }
+    .alert-danger { margin-bottom:16px; padding:16px 20px; border:1px solid #e8b7a5; border-left:6px solid #b3261e; border-radius:8px; background:#fce8e6; color:#7f1d1d; }
+    .alert-danger h2 { margin:0 0 8px; }
+    .alert-danger ul { margin:0; padding-left:20px; }
+    .alert-danger a { color:#7f1d1d; font-weight:700; }
+    .button-danger { background:#b3261e; }
+    .empty { color:#747e76; padding:24px 8px; text-align:center; }
+
+    /* breakdown workflow */
+    .narrow { max-width:560px; }
+    .button { display:inline-block; }
+    .button.secondary { background:#edf1ec; color:var(--ink); }
+    .btn-lg { width:100%; padding:16px; font-size:17px; }
+    .message.error { background:#fce8e6; border-left-color:#b3261e; color:#7f1d1d; }
+    ul.errorlist { list-style:none; padding:0; margin:6px 0 0; color:#9c3f1c; font-size:13px; }
+    .radio-cards { display:flex; gap:8px; }
+    .radio-card { position:relative; flex:1; margin:0; }
+    .radio-card input { position:absolute; opacity:0; width:0; height:0; }
+    .radio-card span { display:block; text-align:center; padding:14px 8px; border:2px solid var(--line); border-radius:8px; background:white; font-weight:700; cursor:pointer; }
+    .radio-card input:checked + span { border-color:var(--green); background:var(--green-soft); color:var(--green); }
+    .radio-card input:focus-visible + span { outline:2px solid var(--green); outline-offset:2px; }
+    .ticket-card { display:block; background:white; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:12px; color:inherit; text-decoration:none; }
+    .ticket-card p { margin:6px 0; }
+    .ticket-card small { color:#667168; }
+    .ticket-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .card-actions { display:flex; gap:8px; margin-top:12px; }
+    .card-actions form { margin:0; }
+    .section-title { margin:28px 0 12px; }
+    dl.meta { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:0 0 16px; font-size:14px; }
+    dl.meta dt { color:#667168; }
+    dl.meta dd { margin:0; font-weight:700; }
+    .timeline { list-style:none; margin:0; padding:0; }
+    .timeline li { border-left:3px solid var(--line); padding:0 0 16px 14px; }
+    .timeline li:last-child { padding-bottom:0; }
+    .timeline small { display:block; color:#667168; }
+
+    @media(max-width:760px) {
+      header { height:auto; align-items:flex-start; flex-direction:column; padding:14px 16px; gap:8px; }
+      nav { width:100%; overflow-x:auto; }
+      main { padding:24px 16px 48px; }
+      h1 { font-size:32px; }
+      .stats { grid-template-columns:1fr; }
+      .panel.half { grid-column:span 12; }
+      .form-grid { grid-template-columns:1fr; }
+      .health-score { font-size:38px; }
+      .filter-grid label,.filter-grid .search-field { flex-basis:100%; }
+      table { display:block; overflow-x:auto; white-space:nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Maintenora</div>
+    <nav>
+      {% if user.is_authenticated %}
+        {% if is_medical %}
+          <a href="{% url 'report_panne' %}">Signaler une panne</a>
+          <a href="{% url 'my_reports' %}">Mes signalements</a>
+        {% endif %}
+        {% if is_technician %}
+          <a href="{% url 'technician_inbox' %}">Interventions</a>
+          <a href="{% url 'index' %}">Tableau de bord</a>
+          <a href="{% url 'equipment_list' %}">Équipements</a>
+          <a href="{% url 'ticket_list' %}">Pannes</a>
+          <a href="{% url 'maintenance_list' %}">Entretiens</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="secondary">Déconnexion</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Connexion</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

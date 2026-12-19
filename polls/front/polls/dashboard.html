@@ -1,0 +1,34 @@
+{% extends "polls/base.html" %}
+{% block title %}Tableau de bord - Maintenora{% endblock %}
+{% block content %}
+<h1>Tableau de bord</h1>
+{% if overdue_maintenance %}
+<section class="alert-danger" role="alert">
+  <h2>ALERTE — Entretien(s) arrivé(s) à échéance</h2>
+  <ul>
+    {% for maintenance in overdue_maintenance %}
+    <li><a href="{% url 'maintenance_list' %}">{{ maintenance.title }} — {{ maintenance.equipment.name }} (Échéance : {{ maintenance.due_date|date:"d/m/Y" }})</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<div class="stats">
+  <div class="stat"><strong>{{ equipment|length }}</strong><span>Équipements suivis</span></div>
+  <div class="stat"><strong>{{ open_tickets|length }}</strong><span>Pannes ouvertes</span></div>
+  <div class="stat"><strong>{{ upcoming_maintenance|length }}</strong><span>Entretiens à venir</span></div>
+</div>
+<div class="grid">
+  <section class="panel half">
+    <h2>Pannes actives</h2>
+    {% if open_tickets %}<table><thead><tr><th>Ticket</th><th>Équipement</th><th>Statut</th></tr></thead><tbody>
+      {% for ticket in open_tickets|slice:":6" %}<tr><td><a class="text-link" href="{% url 'equipment_detail' ticket.equipment.id %}">{{ ticket.title }}</a></td><td>{{ ticket.equipment.name }}</td><td><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span></td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Aucune panne active.</div>{% endif %}
+  </section>
+  <section class="panel half">
+    <h2>Prochains entretiens</h2>
+    {% if upcoming_maintenance %}<table><thead><tr><th>Échéance</th><th>Intervention</th><th>Équipement</th></tr></thead><tbody>
+      {% for maintenance in upcoming_maintenance %}<tr><td>{{ maintenance.due_date|date:"d/m/Y" }}</td><td>{{ maintenance.title }}</td><td>{{ maintenance.equipment.name }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Aucun entretien planifié.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "polls/base.html" %}
+{% block title %}Pannes - Maintenora{% endblock %}
+{% block content %}
+<h1>Tickets de panne</h1>
+<div class="grid">
+  <section class="panel" style="grid-column:span 8">
+    <h2>Interventions</h2>
+    {% if tickets %}<table><thead><tr><th>Ticket</th><th>Équipement</th><th>Priorité</th><th>Statut</th><th>Action</th></tr></thead><tbody>
+      {% for ticket in tickets %}<tr><td>{{ ticket.title }}</td><td><a class="text-link" href="{% url 'equipment_detail' ticket.equipment.id %}">{{ ticket.equipment.name }}</a></td><td><span class="badge {{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td><td><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span></td><td>
+        <form method="post" action="{% url 'ticket_status' ticket.id %}" class="inline">{% csrf_token %}<select name="status"><option value="open" {% if ticket.status == 'open' %}selected{% endif %}>Ouvert</option><option value="in_progress" {% if ticket.status == 'in_progress' %}selected{% endif %}>En cours</option><option value="done" {% if ticket.status == 'done' %}selected{% endif %}>Terminé</option></select><button type="submit">OK</button></form>
+      </td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Aucun ticket enregistré.</div>{% endif %}
+  </section>
+  <section class="panel" style="grid-column:span 4">
+    <h2>Signaler une panne</h2>
+    <form method="post">{% csrf_token %}
+      {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}</div>{% endfor %}
+      <button type="submit">Créer le ticket</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
