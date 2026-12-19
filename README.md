@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div align="center">
 
 # Maintenora
@@ -216,3 +217,6 @@ MIT. See the `LICENSE` file.
 ## Author
 
 **[Your name]**: [GitHub](https://github.com/yassinehaddad438) · [LinkedIn](https://www.linkedin.com/in/yassine-haddad-0246b0379/)
+=======
+# Maintenora
+>>>>>>> 787e3899f2f08abb81b8e0d3e1822d1200f34295
